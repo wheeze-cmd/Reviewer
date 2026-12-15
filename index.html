@@ -42,7 +42,8 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px}h2{margin:24px 0 10px;font-size
 #toast.s{opacity:1;transform:translateX(-50%)}
 .note{font-size:13px;color:var(--mut);margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
 li.h{cursor:pointer;margin:8px 0}
-@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;position:static;padding:12px}nav{display:flex;flex-wrap:wrap;gap:4px}nav button{width:auto;margin:0;padding:8px 12px}nav hr{display:none}.logo{margin-bottom:8px}}
+.hb{display:none;width:44px;height:44px;align-items:center;justify-content:center;border:0;border-radius:14px;background:rgba(255,253,247,.18);color:#FFFDF7;cursor:pointer}.hb:focus-visible{outline:3px solid #FFFDF7;outline-offset:2px}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%;height:auto;position:sticky;top:0;z-index:20;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;overflow:visible}aside.open{max-height:100vh;overflow:auto}.logo{flex:1;padding:0;font-size:22px;margin:0}.logo small{display:inline;margin-left:8px}.hb{display:flex}nav{display:none;width:100%;flex-direction:column;gap:2px;padding-top:8px}aside.open nav{display:flex}nav button{width:100%;margin:0;padding:12px}nav hr{display:none}}
 .tl{position:fixed;bottom:0;width:48px;height:84px;z-index:0;pointer-events:none}.dz{position:fixed;width:30px;height:30px;z-index:0;pointer-events:none;opacity:.85}
 .sd{display:flex;justify-content:space-around;align-items:flex-end;margin-top:30px}.sd svg{width:36px;height:63px}
 .card,.box{box-shadow:0 6px 18px rgba(110,90,200,.10)}.face{border-radius:28px;border-style:dashed}
@@ -55,7 +56,7 @@ li.h{cursor:pointer;margin:8px 0}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="tl" viewBox="0 0 40 70"><path d="M20 32V68" stroke="#9ED8B5" stroke-width="3" stroke-linecap="round"/><path d="M20 64C8 60 6 48 8 42C16 46 20 54 20 64Z" fill="#A8DDBB"/><path d="M20 58C32 54 34 44 33 38C25 42 20 48 20 58Z" fill="#B9E6C9"/><path d="M8 8L14 17L20 6L26 17L32 8C35 25 29 36 20 36C11 36 5 25 8 8Z" fill="var(--p)"/><ellipse cx="15" cy="24" rx="2.2" ry="4" fill="#fff" opacity=".45"/></symbol><symbol id="dz" viewBox="0 0 40 40"><g fill="var(--p)"><ellipse cx="20" cy="9" rx="5" ry="8"/><ellipse cx="20" cy="9" rx="5" ry="8" transform="rotate(72 20 20)"/><ellipse cx="20" cy="9" rx="5" ry="8" transform="rotate(144 20 20)"/><ellipse cx="20" cy="9" rx="5" ry="8" transform="rotate(216 20 20)"/><ellipse cx="20" cy="9" rx="5" ry="8" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="5" fill="#FFE9A8"/></symbol></defs></svg>
-<aside><div class="logo">BASCO<small>Economics Reviewer</small></div><nav id="nav"></nav><div class="sd" aria-hidden="true"><svg style="--p:#E3B5EE"><use href="#tl"/></svg><svg style="--p:#B9C4FA"><use href="#tl"/></svg><svg style="--p:#F3C6E8"><use href="#tl"/></svg></div></aside>
+<aside><div class="logo">BASCO<small>Economics Reviewer</small></div><button id="hb" class="hb" aria-label="Open menu" aria-expanded="false" aria-controls="nav" onclick="tgl()"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><nav id="nav"></nav><div class="sd" aria-hidden="true"><svg style="--p:#E3B5EE"><use href="#tl"/></svg><svg style="--p:#B9C4FA"><use href="#tl"/></svg><svg style="--p:#F3C6E8"><use href="#tl"/></svg></div></aside>
 <main>
 <div class="top"><input id="q" type="search" placeholder="Search terms, definitions, formulas" aria-label="Search"></div>
 <div id="v"></div>
@@ -216,9 +217,10 @@ const pc=p=>CARDS.filter(c=>c.p==p);
 const stat=(l)=>({n:l.length,k:l.filter(c=>S.r[c.id]=='k').length,r:l.filter(c=>S.r[c.id]=='n').length});
 function streak(){let c=0,d=new Date();const f=x=>x.toISOString().slice(0,10);if(!S.days.includes(f(d)))d.setDate(d.getDate()-1);while(S.days.includes(f(d))){c++;d.setDate(d.getDate()-1)}return c}
 function today(){const d=new Date().toISOString().slice(0,10);if(!S.days.includes(d)){S.days.push(d);save()}}
+function tgl(){const o=document.querySelector('aside').classList.toggle('open');$('#hb').setAttribute('aria-expanded',o)}
 const NAV=[['dash','Dashboard'],['cards','Flashcards'],['P','Prelims'],['M','Midterms'],['F','Pre-Finals'],['L','Finals'],['form','Formula Reviewer'],['quiz','Practice Quiz'],['prog','My Progress']];
 let view='dash',cur={p:'all',mode:'learn',i:0,fl:false,deck:[]},Q=null;
-function go(v){if(PER[v]){cur.p=v;cur.i=0;view='cards'}else{view=v;if(v=='cards'){cur.p='all';cur.i=0}}if(view=='cards')build();if(v=='quiz')Q=null;draw()}
+function go(v){document.querySelector('aside').classList.remove('open');$('#hb').setAttribute('aria-expanded','false');if(PER[v]){cur.p=v;cur.i=0;view='cards'}else{view=v;if(v=='cards'){cur.p='all';cur.i=0}}if(view=='cards')build();if(v=='quiz')Q=null;draw()}
 function build(){let d=cur.p=='all'?CARDS:pc(cur.p);const m=cur.mode;
 if(m=='review')d=d.filter(c=>S.r[c.id]=='n');if(m=='mastery')d=d.filter(c=>S.r[c.id]!='k');if(m=='shuffle')d=shuf(d);cur.deck=d;cur.fl=false;if(cur.i>=d.length)cur.i=0}
 function draw(){$('#nav').innerHTML=NAV.map(([k,l])=>`<button class="${k==view||(view=='cards'&&k==cur.p)?'on':''}" onclick="go('${k}')">${l}</button>`).join('<hr style="display:none">');
